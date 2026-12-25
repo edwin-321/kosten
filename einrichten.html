@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Kosten einrichten</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Einmalig einrichten</h1>
+  <ol>
+    <li><a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Kosten-App&amp;target_name=edwin-321&amp;expires_in=none&amp;contents=write">Schlüssel bei GitHub anlegen</a>. Wichtig: „Only select repositories“ → nur <b>kosten-daten</b>. Permissions: Contents → Read and write. Expiration: No expiration.</li>
+    <li>Schlüssel hier einfügen und euer gemeinsames Passwort festlegen.</li>
+    <li>Auf „Bei GitHub speichern“ und dort auf „Commit changes“ klicken. Nach etwa einer Minute funktioniert die Anmeldung.</li>
+  </ol>
+  <form id="f">
+    <label for="token">Schlüssel von GitHub</label>
+    <input id="token" type="password" autocomplete="off" required>
+    <label for="p1">Gemeinsames Passwort (mindestens 14 Zeichen, am besten vier zufällige Wörter)</label>
+    <input id="p1" type="password" autocomplete="new-password" minlength="14" required>
+    <label for="p2">Passwort wiederholen</label>
+    <input id="p2" type="password" autocomplete="new-password" required>
+    <button class="primary" id="go">Prüfen und verschlüsseln</button>
+    <p id="m" class="msg" role="alert"></p>
+  </form>
+  <p id="done" hidden>Fertig verschlüsselt. <a id="link" target="_blank" rel="noopener">Bei GitHub speichern</a></p>
+</main>
+<script src="crypto.js"></script>
+<script src="einrichten.js"></script>
+</body>
+</html>

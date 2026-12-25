@@ -1,0 +1,52 @@
+:root{color-scheme:light dark;--bg:#fff;--ink:#14201b;--soft:#5d6b65;--line:#e3e9e6;--fill:#f0f5f2;--accent:#0f7a4d;--on:#fff;--red:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#101413;--ink:#eef4f1;--soft:#9aa9a2;--line:#27302c;--fill:#1b2320;--accent:#4cc38a;--on:#08140e;--red:#ff8a80}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom))}
+main.narrow{padding-top:22vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{width:100%;min-height:56px;border-radius:16px;background:var(--accent);color:var(--on);font-weight:600}
+.primary:disabled{opacity:.6}
+.plain{min-height:44px;padding:0 4px;color:var(--accent);font-weight:600}
+.danger{color:var(--red)}
+.msg{min-height:1.4em;margin:8px 0;color:var(--red);font-size:15px}
+form label{display:block;margin:24px 0 8px;color:var(--soft)}
+form input,.code{width:100%;min-height:52px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--fill)}
+form .primary{margin-top:14px}
+header{display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:18px;font-weight:600;margin:0}
+.arrow{width:48px;height:48px;font-size:30px;line-height:1;color:var(--accent)}
+.arrow:disabled{opacity:.25}
+#total{margin:18px 0 0;text-align:center;font-size:clamp(44px,15vw,64px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+#status{min-height:1.4em;margin:6px 0 18px;text-align:center;color:var(--soft);font-size:15px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;text-align:left;border-bottom:1px solid var(--line)}
+.row .name{flex:1;min-width:0}
+.row .sum{font-variant-numeric:tabular-nums;font-weight:600}
+.cat{position:relative;border:0;padding:8px 14px;margin-bottom:6px;border-radius:12px;background:var(--fill);overflow:hidden}
+.cat[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.cat i{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.18}
+.cat span{position:relative}
+section h2{margin:30px 0 4px;font-size:15px;font-weight:600;color:var(--soft)}
+.day{color:var(--soft);font-size:15px;min-width:52px}
+#add{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));width:min(440px,calc(100% - 40px));transform:translateX(-50%);box-shadow:0 0 0 18px var(--bg),0 40px 0 18px var(--bg)}
+dialog{width:100%;max-width:480px;margin:0 auto;border:0;border-radius:0 0 24px 24px;padding:calc(12px + env(safe-area-inset-top)) 20px 20px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.top,.foot{display:flex;align-items:center;justify-content:space-between}
+.top h2{font-size:18px;font-weight:600;margin:0}
+.amount{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:10px;font-size:48px;font-weight:700}
+.amount input{width:5.2em;border:0;background:none;text-align:right;outline:0;padding:0;font-variant-numeric:tabular-nums}
+.amount input::placeholder{color:var(--soft);opacity:.5}
+#pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pick button{min-height:54px;border-radius:14px;background:var(--fill);font-weight:600}
+#pick button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.foot{margin-top:12px;min-height:44px}
+.foot input{border:0;background:none;color:var(--soft);min-height:44px;padding:0}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:2px 16px;border-radius:14px;background:var(--ink);color:var(--bg);white-space:nowrap}
+#toast .plain{color:inherit;text-decoration:underline}
+.code{min-height:110px;padding:12px;font:13px/1.4 ui-monospace,monospace}
+ol{padding-left:22px}li{margin:8px 0}a{color:var(--accent)}
+#pick button:last-child:nth-child(odd){grid-column:1/-1}
+#sheetMsg{text-align:center}#sheetMsg:empty::before{content:"Kategorie antippen speichert";color:var(--soft)}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101413" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kosten">
+<title>Kosten</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="login" class="narrow" hidden>
+  <h1>Kosten</h1>
+  <form id="loginForm">
+    <input type="text" name="username" value="kosten" autocomplete="username" hidden>
+    <label for="pw">Passwort</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="primary" id="loginBtn">Anmelden</button>
+    <p id="loginMsg" class="msg" role="alert"></p>
+  </form>
+</main>
+
+<main id="app" hidden>
+  <header>
+    <button id="prev" class="arrow" aria-label="Vorheriger Monat">‹</button>
+    <h1 id="month"></h1>
+    <button id="next" class="arrow" aria-label="Nächster Monat">›</button>
+  </header>
+  <p id="total"></p>
+  <p id="status" role="status"></p>
+  <section id="cats" aria-label="Kategorien"></section>
+  <section id="list" aria-label="Einträge"></section>
+  <section id="months" aria-label="Alle Monate"></section>
+  <button id="add" class="primary">Ausgabe eintragen</button>
+</main>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="top">
+    <h2 id="sheetTitle">Neue Ausgabe</h2>
+    <button id="close" class="plain">Abbrechen</button>
+  </div>
+  <div class="amount">
+    <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Betrag in Euro">
+    <span>€</span>
+  </div>
+  <p id="sheetMsg" class="msg" role="alert"></p>
+  <div id="pick" role="group" aria-label="Kategorie antippen zum Speichern"></div>
+  <div class="foot">
+    <input id="date" type="date" aria-label="Datum">
+    <button id="del" class="plain danger" hidden>Löschen</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button class="plain">Rückgängig</button></div>
+<script src="crypto.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
