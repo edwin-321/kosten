@@ -51,4 +51,3 @@ ol{padding-left:22px}li{margin:8px 0}a{color:var(--accent)}
 #pick button:last-child:nth-child(odd){grid-column:1/-1}
 #sheetMsg{text-align:center}#sheetMsg:empty::before{content:"Kategorie antippen speichert";color:var(--soft)}
 #own .primary{margin-top:8px}#own{margin-top:8px}.row .name{overflow:hidden;text-overflow:ellipsis}#toast span{overflow:hidden;text-overflow:ellipsis}#toast{max-width:calc(100% - 40px)}
-#copy{display:block;margin:10px auto 0}

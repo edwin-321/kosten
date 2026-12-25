@@ -85,7 +85,6 @@ function render() {
   $('status').textContent = problem === 'offline'
     ? open ? `Offline – ${open === 1 ? '1 Änderung' : open + ' Änderungen'} auf dem Handy gesichert` : 'Offline – letzter Stand'
     : problem || (open ? 'Wird gespeichert …' : cur.length ? '' : 'Noch keine Ausgaben');
-  $('copy').hidden = !cur.length;
 
   const by = {};
   for (const e of cur) by[e.cat] = (by[e.cat] || 0) + e.cents;
@@ -166,7 +165,6 @@ function save(cat) {
 let timer;
 function toast(text, undo) {
   $('toast').firstElementChild.textContent = text;
-  $('toast').lastElementChild.hidden = !undo;
   $('toast').lastElementChild.onclick = () => { $('toast').hidden = true; undo(); };
   $('toast').hidden = false;
   clearTimeout(timer);
@@ -217,14 +215,6 @@ setInterval(() => {
   if (today() !== lastDay) { lastDay = today(); wake(); }        // Mitternacht bei offener App
   else if (store.get('ops', []).length) sync();                  // Offline-Einträge nachschicken
 }, 20000);
-
-// Aktueller Monat als Tabelle: Datum, Kategorie, Betrag
-$('copy').onclick = async () => {
-  const rows = entries().filter(e => e.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date) || a.t - b.t);
-  const text = rows.map(e => [e.date.split('-').reverse().join('.'), /^[=+\-@]/.test(e.cat) ? "'" + e.cat : e.cat, (e.cents / 100).toFixed(2).replace('.', ',')].join('\t')).join('\n');
-  try { await navigator.clipboard.writeText(text); toast(`${rows.length} ${rows.length === 1 ? 'Eintrag' : 'Einträge'} kopiert`); }
-  catch { toast('Kopieren hat nicht geklappt'); }
-};
 
 if ('serviceWorker' in navigator) {
   const had = !!navigator.serviceWorker.controller;
