@@ -1,6 +1,6 @@
 'use strict';
 // Kategorien: hier ändern, wenn ihr andere wollt.
-const CATS = ['Supermarkt', 'Café & Bäcker', 'Restaurant', 'Lieferdienst', 'Drogerie', 'Tanken', 'Sonstiges'];
+const CATS = ['Einkaufen', 'Tanken'], OTHER = 'Sonstiges';   // unter Sonstiges tippt man selbst etwas ein
 const FILE = '/contents/ausgaben.json';
 
 const $ = id => document.getElementById(id);
@@ -132,15 +132,22 @@ function openSheet(e) {
   $('date').value = e ? e.date : month === today().slice(0, 7) ? today() : iso(new Date(+month.slice(0, 4), +month.slice(5), 0));
   $('del').hidden = !e;
   $('sheetMsg').textContent = '';
-  const cats = e && !CATS.includes(e.cat) ? [...CATS, e.cat] : CATS;
-  $('pick').replaceChildren(...cats.map(c => {
+  const own = !!e && !CATS.includes(e.cat);
+  $('pick').replaceChildren(...[...CATS, OTHER].map(c => {
     const b = el('button', '', c);
-    b.setAttribute('aria-pressed', !!e && e.cat === c);
-    b.onclick = () => save(c);
+    b.setAttribute('aria-pressed', !!e && (c === OTHER ? own : e.cat === c));
+    b.onclick = c === OTHER ? () => { b.setAttribute('aria-pressed', true); $('own').hidden = false; $('ownName').focus(); } : () => save(c);
     return b;
   }));
+  $('own').hidden = !own;
+  $('ownName').value = own && e.cat !== OTHER ? e.cat : '';
   $('sheet').showModal();
   $('amount').focus();
+}
+// Gleiche Schreibweise wie beim letzten Mal, damit „friseur“ und „Friseur“ zusammenzählen
+function ownCat(s) {
+  s = s.trim().replace(/\s+/g, ' ') || OTHER;
+  return [...CATS, OTHER, ...entries().map(e => e.cat)].find(c => c.toLowerCase() === s.toLowerCase()) || s;
 }
 function save(cat) {
   const cents = parse($('amount').value), date = $('date').value;
@@ -188,6 +195,7 @@ $('loginForm').onsubmit = async ev => {
 $('prev').onclick = () => go(shift(month, -1));
 $('next').onclick = () => go(shift(month, 1));
 $('add').onclick = () => openSheet();
+$('own').onsubmit = ev => { ev.preventDefault(); save(ownCat($('ownName').value)); };
 $('close').onclick = () => $('sheet').close();
 $('del').onclick = () => { const e = editing; $('sheet').close(); change({del: e.id}); toast('Gelöscht', () => change({put: e})); };
 addEventListener('online', sync);
