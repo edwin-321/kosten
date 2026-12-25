@@ -41,7 +41,7 @@ async function sync() {
   try { await exchange(); problem = ''; }
   catch (e) {
     problem = e.message === 'zugang' ? 'Zugang abgelaufen – bitte neu anmelden'
-      : store.get('ops', []).length ? 'Offline – wird später gespeichert' : 'Keine Verbindung – letzter Stand';
+      : 'offline';
     if (e.message === 'zugang') { auth = null; store.del('auth'); start(problem); }
   }
   busy = false;
@@ -81,7 +81,11 @@ function render() {
   $('month').textContent = monthName(month);
   $('next').disabled = month >= now;
   $('total').textContent = euro(sum(cur));
-  $('status').textContent = problem || (store.get('ops', []).length ? 'Wird gespeichert …' : cur.length ? '' : 'Noch keine Ausgaben');
+  const open = store.get('ops', []).length;
+  $('status').textContent = problem === 'offline'
+    ? open ? `Offline – ${open === 1 ? '1 Änderung' : open + ' Änderungen'} auf dem Handy gesichert` : 'Offline – letzter Stand'
+    : problem || (open ? 'Wird gespeichert …' : cur.length ? '' : 'Noch keine Ausgaben');
+  $('copy').hidden = !cur.length;
 
   const by = {};
   for (const e of cur) by[e.cat] = (by[e.cat] || 0) + e.cents;
@@ -129,7 +133,7 @@ function openSheet(e) {
   $('sheetTitle').textContent = e ? 'Ausgabe ändern' : 'Neue Ausgabe';
   $('amount').value = e ? (e.cents / 100).toFixed(2).replace('.', ',') : '';
   $('date').max = today();
-  $('date').value = e ? e.date : month === today().slice(0, 7) ? today() : iso(new Date(+month.slice(0, 4), +month.slice(5), 0));
+  $('date').value = e ? e.date : today();
   $('del').hidden = !e;
   $('sheetMsg').textContent = '';
   const own = !!e && !CATS.includes(e.cat);
@@ -162,6 +166,7 @@ function save(cat) {
 let timer;
 function toast(text, undo) {
   $('toast').firstElementChild.textContent = text;
+  $('toast').lastElementChild.hidden = !undo;
   $('toast').lastElementChild.onclick = () => { $('toast').hidden = true; undo(); };
   $('toast').hidden = false;
   clearTimeout(timer);
@@ -199,11 +204,31 @@ $('own').onsubmit = ev => { ev.preventDefault(); save(ownCat($('ownName').value)
 $('close').onclick = () => $('sheet').close();
 $('del').onclick = () => { const e = editing; $('sheet').close(); change({del: e.id}); toast('Gelöscht', () => change({put: e})); };
 addEventListener('online', sync);
-let lastDay = today();
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
-  if (today() !== lastDay) { lastDay = today(); month = lastDay.slice(0, 7); }
+// Beim Öffnen und Zurückkehren immer der aktuelle Monat
+function wake() {
+  if (document.hidden || !auth) return;
+  if (!$('sheet').open) { month = today().slice(0, 7); filter = null; scrollTo(0, 0); }
   render(); sync();
-});
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+}
+document.addEventListener('visibilitychange', wake);
+addEventListener('pageshow', e => { if (e.persisted) wake(); });
+let lastDay = today();
+setInterval(() => {
+  if (today() !== lastDay) { lastDay = today(); wake(); }        // Mitternacht bei offener App
+  else if (store.get('ops', []).length) sync();                  // Offline-Einträge nachschicken
+}, 20000);
+
+// Aktueller Monat als Tabelle: Datum, Kategorie, Betrag
+$('copy').onclick = async () => {
+  const rows = entries().filter(e => e.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date) || a.t - b.t);
+  const text = rows.map(e => [e.date.split('-').reverse().join('.'), /^[=+\-@]/.test(e.cat) ? "'" + e.cat : e.cat, (e.cents / 100).toFixed(2).replace('.', ',')].join('\t')).join('\n');
+  try { await navigator.clipboard.writeText(text); toast(`${rows.length} ${rows.length === 1 ? 'Eintrag' : 'Einträge'} kopiert`); }
+  catch { toast('Kopieren hat nicht geklappt'); }
+};
+
+if ('serviceWorker' in navigator) {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !$('sheet').open && !$('pw').value) location.reload(); });   // neue Version sofort zeigen
+}
 start();

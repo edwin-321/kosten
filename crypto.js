@@ -17,7 +17,7 @@ async function unlock(box, pw) {
 }
 function gh(auth, path, opt = {}) {
   return fetch('https://api.github.com/repos/' + auth.repo + path, {
-    ...opt, cache: 'no-store',
+    ...opt, cache: 'no-store', signal: AbortSignal.timeout(15000),   // bei schlechtem Netz nicht ewig hängen
     headers: {Authorization: 'Bearer ' + auth.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
   });
 }
